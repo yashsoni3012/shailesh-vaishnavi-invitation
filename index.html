@@ -1052,16 +1052,22 @@ ${Array.from({ length: 12 }, (_, i) => h`<ellipse key=${i} rx="9" ry=${rev ? 30 
       if (idx === 2) return h`<div aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-2 flex justify-between opacity-75"><svg viewBox="0 0 20 20" className="w-4 h-4 kf-bloom-float"><circle cx="10" cy="10" r="6" fill="url(#gMar)"/></svg><svg viewBox="0 0 20 20" className="w-4 h-4 kf-bloom-float" style=${{ "--del": "-1.8s" }}><circle cx="10" cy="10" r="6" fill="url(#gMarO)"/></svg></div>`;
       return h`<div aria-hidden="true" className="pointer-events-none flex justify-center gap-1.5 mb-2">${Array.from({ length: 7 }, (_, j) => h`<${M.span} key=${j} className="w-1.5 h-1.5 rounded-full bg-gold" initial=${{ scale: .4, opacity: .25 }} whileInView=${{ scale: 1, opacity: 1 }} viewport=${{ once: true, amount: .4 }} transition=${{ delay: .18 + j * .07, duration: .45 }}/>`)}</div>`;
     };
-    function Celebrations() {
-      const ref = useRef();
-      const { scrollYProgress: lp } = useScroll({ target: ref, offset: ["start 78%", "end 58%"] });
-      const lineScale = useTransform(lp, [0, 1], [0, 1]);
-      return h`<div ref=${ref} className="relative max-w-[560px] mx-auto mt-9 flex flex-col gap-6 sm:gap-7">
-   <div className="absolute left-1/2 -translate-x-1/2 top-6 bottom-6 w-px bg-gold/15 pointer-events-none"/>
-   <${M.div} className="absolute left-1/2 -translate-x-1/2 top-6 bottom-6 w-[1.5px] bg-gradient-to-b from-gold via-gold2 to-gold origin-top pointer-events-none" style=${{ scaleY: lineScale }}/>
-   ${E.map((e, k) => h`<${Recede} key=${k} dy=${30} minO=${.22}>
-    <${M.article} className="relative py-7 px-5 sm:py-8 sm:px-7 bg-[#fffaf0] border border-gold/55 outline outline-1 outline-gold/25 -outline-offset-8 text-center shadow-[0_8px_24px_rgba(84,19,29,0.06)]" initial=${{ opacity: 0, y: 36, scale: .97 }} whileInView=${{ opacity: 1, y: 0, scale: 1 }} viewport=${{ once: true, amount: .14 }} transition=${{ duration: .75, ease: easeExpo }} whileHover=${canHover ? { y: -4 } : undefined}>
-     <${M.div} aria-hidden="true" className="mx-auto -mt-10 mb-2 w-6 h-6 rounded-full bg-wine border border-gold2 grid place-items-center shadow-[0_0_12px_rgba(226,185,105,0.45)]" initial=${{ scale: .4, opacity: 0 }} whileInView=${{ scale: 1, opacity: 1 }} viewport=${{ once: true, amount: .35 }} transition=${{ duration: .55, ease: easeExpo }}>
+    const CelebrationCard = ({ e, k, total, progress }) => {
+      const isLast = k === total - 1;
+      const inRange = isLast ? [0, 1] : [k / (total - 1), 1];
+      const depth = total - 1 - k;
+      const rawScale = useTransform(progress, inRange, [1, 1 - depth * .048]);
+      const rawY = useTransform(progress, inRange, [0, depth * 5]);
+      const rawShade = useTransform(progress, inRange, [0, isLast ? 0 : depth * .07]);
+      const scale = useSpring(rawScale, { stiffness: 220, damping: 30, mass: .4 });
+      const y = useSpring(rawY, { stiffness: 220, damping: 30, mass: .4 });
+      const shade = useSpring(rawShade, { stiffness: 220, damping: 30, mass: .4 });
+      const noMotion = typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      return h`<div className="sticky" style=${{ top: `calc(clamp(64px,12svh,104px) + ${k * 18}px)`, zIndex: k + 2 }}>
+   <${M.div} className="will-change-transform origin-top" style=${isLast || noMotion ? undefined : { scale, y }}>
+    <${M.article} className="relative pt-8 pb-7 px-5 sm:pt-9 sm:pb-8 sm:px-7 bg-[#fffaf0] border border-gold/65 outline outline-1 outline-gold/25 -outline-offset-8 text-center shadow-[0_16px_38px_rgba(84,19,29,0.14)]" initial=${{ opacity: 0, y: 36, scale: .97 }} whileInView=${{ opacity: 1, y: 0, scale: 1 }} viewport=${{ once: true, amount: .14 }} transition=${{ duration: .75, ease: easeExpo }} whileHover=${canHover ? { y: -3 } : undefined}>
+     ${!isLast && !noMotion && h`<${M.div} aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#3a1219] z-[5]" style=${{ opacity: shade }}/>`}
+     <${M.div} aria-hidden="true" className="absolute -top-3 left-1/2 -translate-x-1/2 z-[4] w-6 h-6 rounded-full bg-wine border border-gold2 grid place-items-center shadow-[0_0_12px_rgba(226,185,105,0.45)]" initial=${{ scale: .4, opacity: 0 }} whileInView=${{ scale: 1, opacity: 1 }} viewport=${{ once: true, amount: .35 }} transition=${{ duration: .55, ease: easeExpo }}>
        <span className="w-2 h-2 rounded-full bg-[#ffe58f] kf-glow"/>
      <//>
      <${CardAccent} idx=${k}/>
@@ -1071,7 +1077,18 @@ ${Array.from({ length: 12 }, (_, i) => h`<ellipse key=${i} rx="9" ry=${rev ? 30 
      <${M.div} className="w-12 h-px bg-gold/65 mx-auto my-2 origin-center" initial=${{ scaleX: 0 }} whileInView=${{ scaleX: 1 }} viewport=${{ once: true, amount: .2 }} transition=${{ delay: .24, duration: .7, ease: easeExpo }}/>
      <${M.p} className="font-mr text-[clamp(14px,3.9vw,16px)] leading-[1.85] m-0 text-[#4d3b34]" initial=${{ opacity: 0, y: 10 }} whileInView=${{ opacity: 1, y: 0 }} viewport=${{ once: true, amount: .2 }} transition=${{ delay: .28, duration: .75, ease: easeExpo }}>${e[2]}<br/>${e[3]}<//>
     <//>
-   <//>`)}
+   <//>
+  </div>`;
+    };
+    function Celebrations() {
+      const ref = useRef();
+      const { scrollYProgress: lp } = useScroll({ target: ref, offset: ["start 78%", "end 58%"] });
+      const { scrollYProgress: stackProgress } = useScroll({ target: ref, offset: ["start 12%", "end 62%"] });
+      const lineScale = useTransform(lp, [0, 1], [0, 1]);
+      return h`<div ref=${ref} className="relative max-w-[560px] mx-auto mt-9 pb-[clamp(36px,8svh,72px)] flex flex-col gap-[clamp(48px,11svh,88px)]">
+   <div className="absolute left-1/2 -translate-x-1/2 top-6 bottom-6 w-px bg-gold/15 pointer-events-none"/>
+   <${M.div} className="absolute left-1/2 -translate-x-1/2 top-6 bottom-6 w-[1.5px] bg-gradient-to-b from-gold via-gold2 to-gold origin-top pointer-events-none" style=${{ scaleY: lineScale }}/>
+   ${E.map((e, k) => h`<${CelebrationCard} key=${k} e=${e} k=${k} total=${E.length} progress=${stackProgress}/>`)}
   </div>`;
     }
 
@@ -1197,7 +1214,7 @@ ${Array.from({ length: 12 }, (_, i) => h`<ellipse key=${i} rx="9" ry=${rev ? 30 
    <${Recede} dy=${32}><div className=${K + " text-gold2"}>Counting down to forever</div><${SevenDiyas}/><${Count}/><//>
   </div></section>
 
-  <section className=${SEC + " bg-[#f7efdf] text-center"} id="celebrations"><${SectionBg} src="bg-top-bottom.png"/><div className=${WRAP}>
+  <section className="relative overflow-x-clip px-[22px] py-24 max-[700px]:px-4 max-[700px]:py-16 [contain:style] bg-[#f7efdf] text-center" id="celebrations"><${SectionBg} src="bg-top-bottom.png"/><div className=${WRAP}>
    <${Recede} dy=${34}><${M.div} ...${rv()}><div className=${K + " text-gold"}>Beautiful moments · Lifetime memories</div><h2 className=${H2 + " text-wine"}>Wedding Celebrations</h2><p className="font-mr text-[clamp(15px,4.2vw,17px)] leading-[1.9] my-4">दोन कुटुंबांचा मंगलमय सोहळा — आपल्या उपस्थितीने आनंद द्विगुणित करा.</p><//><//>
    <${Celebrations}/>
   </div></section>
