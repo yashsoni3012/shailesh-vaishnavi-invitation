@@ -255,6 +255,7 @@
     }
 
     @keyframes kfDropArrow {
+
       0%,
       100% {
         transform: translateY(-2px);
@@ -268,6 +269,7 @@
     }
 
     @keyframes kfBounceBtn {
+
       0%,
       100% {
         transform: translateY(0);
@@ -279,6 +281,7 @@
     }
 
     @keyframes kfFlame {
+
       0%,
       100% {
         transform: scale(.94, 1) rotate(-2deg);
@@ -292,6 +295,7 @@
     }
 
     @keyframes kfGlint {
+
       0%,
       100% {
         transform: scale(.4) rotate(0deg);
@@ -562,7 +566,7 @@
           });
         });
         setTimeout(() => ctx.close?.(), 3200);
-      } catch {}
+      } catch { }
     };
     const canHover = typeof window !== "undefined" && matchMedia("(hover: hover)").matches;
     const rv = (d = 0) => ({ initial: { opacity: 0, y: 32 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: .12 }, transition: { duration: .85, delay: d, ease } });
@@ -1065,21 +1069,123 @@ ${Array.from({ length: 12 }, (_, i) => h`<ellipse key=${i} rx="9" ry=${rev ? 30 
       const noMotion = typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
       return h`<div className="sticky" style=${{ top: `calc(clamp(64px,12svh,104px) + ${k * 18}px)`, zIndex: k + 2 }}>
    <${M.div} className="will-change-transform origin-top" style=${isLast || noMotion ? undefined : { scale, y }}>
-    <${M.article} className="relative pt-8 pb-7 px-5 sm:pt-9 sm:pb-8 sm:px-7 bg-[#fffaf0] border border-gold/65 outline outline-1 outline-gold/25 -outline-offset-8 text-center shadow-[0_16px_38px_rgba(84,19,29,0.14)]" initial=${{ opacity: 0, y: 36, scale: .97 }} whileInView=${{ opacity: 1, y: 0, scale: 1 }} viewport=${{ once: true, amount: .14 }} transition=${{ duration: .75, ease: easeExpo }} whileHover=${canHover ? { y: -3 } : undefined}>
+    <${M.article} className="relative min-h-[250px] overflow-hidden pt-8 pb-7 px-5 sm:pt-9 sm:pb-8 sm:px-7 bg-[#fffaf0] border border-gold/65 outline outline-1 outline-gold/25 -outline-offset-8 text-center shadow-[0_16px_38px_rgba(84,19,29,0.14)]" initial=${{ opacity: 0, y: 36, scale: .97 }} whileInView=${{ opacity: 1, y: 0, scale: 1 }} viewport=${{ once: true, amount: .14 }} transition=${{ duration: .75, ease: easeExpo }} whileHover=${canHover ? { y: -3 } : undefined}>
      ${!isLast && !noMotion && h`<${M.div} aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#3a1219] z-[5]" style=${{ opacity: shade }}/>`}
      <${M.div} aria-hidden="true" className="absolute -top-3 left-1/2 -translate-x-1/2 z-[4] w-6 h-6 rounded-full bg-wine border border-gold2 grid place-items-center shadow-[0_0_12px_rgba(226,185,105,0.45)]" initial=${{ scale: .4, opacity: 0 }} whileInView=${{ scale: 1, opacity: 1 }} viewport=${{ once: true, amount: .35 }} transition=${{ duration: .55, ease: easeExpo }}>
        <span className="w-2 h-2 rounded-full bg-[#ffe58f] kf-glow"/>
      <//>
-     <${CardAccent} idx=${k}/>
-     <div className="font-en italic text-[clamp(36px,9vw,48px)] leading-none text-gold/65 mb-1">0${k + 1}</div>
-     <div className="text-[clamp(10px,2.8vw,12px)] tracking-[1.8px] text-gold uppercase">${e[0]}</div>
-     <${M.div} className="overflow-hidden my-2" initial="hidden" whileInView="show" viewport=${{ once: true, amount: .15 }}><${M.h3} className="font-mr text-[clamp(22px,6vw,28px)] leading-tight py-0.5 text-wine m-0" variants=${{ hidden: { y: "110%" }, show: { y: 0, transition: { delay: .12, duration: .8, ease: easeExpo } } }}>${e[1]}<//><//>
-     <${M.div} className="w-12 h-px bg-gold/65 mx-auto my-2 origin-center" initial=${{ scaleX: 0 }} whileInView=${{ scaleX: 1 }} viewport=${{ once: true, amount: .2 }} transition=${{ delay: .24, duration: .7, ease: easeExpo }}/>
-     <${M.p} className="font-mr text-[clamp(14px,3.9vw,16px)] leading-[1.85] m-0 text-[#4d3b34]" initial=${{ opacity: 0, y: 10 }} whileInView=${{ opacity: 1, y: 0 }} viewport=${{ once: true, amount: .2 }} transition=${{ delay: .28, duration: .75, ease: easeExpo }}>${e[2]}<br/>${e[3]}<//>
+    
+<${CardArtwork} idx=${k}/>
+
+<div className="relative z-[2] w-[68%] text-center">
+
+  <div className="text-[clamp(10px,2.8vw,12px)] tracking-[1.8px] text-gold uppercase mb-3">
+    ${e[0]}
+  </div>
+
+  <${M.div} className="overflow-hidden my-2">
+    <${M.h3}
+      className="font-mr text-[clamp(20px,5.5vw,27px)] leading-tight py-1 text-wine m-0"
+      variants=${{
+          hidden: { y: "110%" },
+          show: { y: 0, transition: { delay: .12, duration: .8, ease: easeExpo } }
+        }}
+    >
+      ${e[1]}
+    <//>
+  <//>
+
+  <div className="w-12 h-px bg-gold/65 mx-auto my-3"/>
+
+  <${M.p}
+    className="font-mr text-[clamp(13px,3.5vw,16px)] leading-[1.85] m-0 text-[#4d3b34]"
+    initial=${{ opacity: 0, y: 10 }}
+    whileInView=${{ opacity: 1, y: 0 }}
+    viewport=${{ once: true, amount: .2 }}
+    transition=${{ delay: .28, duration: .75, ease: easeExpo }}
+  >
+    ${e[2]}<br/>${e[3]}
+  <//>
+
+</div>
+
     <//>
    <//>
   </div>`;
     };
+
+    const CardArtwork = ({ idx }) => {
+      if (idx === 0) return h`
+    <svg viewBox="0 0 220 220" className="absolute right-0 bottom-0 w-[43%] h-[95%] pointer-events-none">
+      <g fill="none" stroke="#c9a45e" strokeWidth="8">
+        <ellipse cx="83" cy="105" rx="43" ry="69"/>
+        <ellipse cx="130" cy="105" rx="43" ry="69"/>
+      </g>
+      <g fill="#e9a6ae">
+        <circle cx="175" cy="38" r="12"/>
+        <circle cx="191" cy="52" r="12"/>
+        <circle cx="173" cy="65" r="12"/>
+        <circle cx="160" cy="51" r="12"/>
+      </g>
+      <circle cx="175" cy="52" r="8" fill="#e8c76d"/>
+      <g fill="#e9a6ae">
+        <circle cx="173" cy="169" r="11"/>
+        <circle cx="190" cy="180" r="11"/>
+        <circle cx="158" cy="181" r="11"/>
+      </g>
+      <circle cx="175" cy="181" r="7" fill="#d6a94d"/>
+    </svg>`;
+
+      if (idx === 1) return h`
+    <svg viewBox="0 0 220 220" className="absolute right-0 bottom-0 w-[43%] h-[95%] pointer-events-none">
+      <g fill="#e9bd55">
+        ${[15, 35, 55, 75].map(y => h`<circle cx="155" cy=${y} r="6"/>`)}
+        ${[15, 35, 55, 75].map(y => h`<circle cx="190" cy=${y} r="6"/>`)}
+      </g>
+      <g fill="#66866b" stroke="#8a9d70" strokeWidth="2">
+        <path d="M105 115 Q55 65 35 100 Q65 145 105 135Z"/>
+        <path d="M115 105 Q130 48 165 55 Q163 100 115 120Z"/>
+        <path d="M130 120 Q180 85 207 113 Q178 150 130 137Z"/>
+      </g>
+      <path d="M67 155 Q110 130 153 155 L174 204 Q110 220 46 204Z" fill="#c58c52" stroke="#a97842" strokeWidth="5"/>
+      <ellipse cx="110" cy="145" rx="31" ry="43" fill="#b78b65" stroke="#e8c98b" strokeWidth="7"/>
+      <ellipse cx="110" cy="145" rx="22" ry="32" fill="#d7b18c"/>
+    </svg>`;
+
+      if (idx === 2) return h`
+    <svg viewBox="0 0 220 220" className="absolute right-0 bottom-0 w-[43%] h-[95%] pointer-events-none">
+      <ellipse cx="115" cy="185" rx="90" ry="16" fill="#e9d7ae"/>
+      <path d="M30 123 Q110 100 200 123 L182 190 Q110 218 48 190Z" fill="#c59b68" stroke="#b58b5c" strokeWidth="5"/>
+      <ellipse cx="115" cy="124" rx="86" ry="34" fill="#e6c99b" stroke="#b58b5c" strokeWidth="5"/>
+      <ellipse cx="115" cy="119" rx="70" ry="25" fill="#edc34e"/>
+      <g fill="#fff0b2">
+        <circle cx="82" cy="105" r="9"/>
+        <circle cx="120" cy="95" r="8"/>
+        <circle cx="149" cy="108" r="7"/>
+      </g>
+    </svg>`;
+
+      return h`
+    <svg viewBox="0 0 220 220" className="absolute right-0 bottom-0 w-[46%] h-[95%] pointer-events-none">
+      <path d="M28 190 V100 Q110 -5 192 100 V190" fill="none" stroke="#d4b46e" strokeWidth="12"/>
+      <path d="M42 190 V108 Q110 20 178 108 V190" fill="none" stroke="#b58a55" strokeWidth="5"/>
+      <path d="M20 190 H200" stroke="#b58a55" strokeWidth="8"/>
+      <g fill="#e9a7b2">
+        <circle cx="42" cy="91" r="12"/>
+        <circle cx="65" cy="69" r="11"/>
+        <circle cx="88" cy="58" r="12"/>
+        <circle cx="110" cy="53" r="12"/>
+        <circle cx="133" cy="58" r="12"/>
+        <circle cx="156" cy="69" r="11"/>
+        <circle cx="179" cy="91" r="12"/>
+      </g>
+      <path d="M95 175 Q75 140 110 104 Q145 140 125 175Z" fill="#f3d17c"/>
+      <path d="M80 184 H140 L130 195 H90Z" fill="#e8ad53"/>
+      <path d="M110 125 Q88 151 110 171 Q132 151 110 125Z" fill="#e8ad53"/>
+    </svg>`;
+    };
+
+
     function Celebrations() {
       const ref = useRef();
       const { scrollYProgress: lp } = useScroll({ target: ref, offset: ["start 78%", "end 58%"] });
@@ -1111,26 +1217,54 @@ ${Array.from({ length: 12 }, (_, i) => h`<ellipse key=${i} rx="9" ry=${rev ? 30 
       const cardScale = useTransform(p, [0, .5, 1], [.97, 1.02, .99]);
       return h`<section className=${SEC + " bg-[#fffaf0] text-center"} id="venue" ref=${r}><${SectionBg} src="bg-bottom-top.png"/><div className=${WRAP}>
    <${Recede} dy=${34}><${M.div} ...${rv()}><div className=${K + " text-gold"}>Meet us for the celebration</div><h2 className=${H2 + " text-wine"}>A Place for Forever</h2><//><//>
-   <${Recede} dy=${40}><div className="grid grid-cols-2 max-[700px]:grid-cols-1 gap-7 max-[700px]:gap-5 items-center mt-8">
-    <${M.div} className="will-change-transform" style=${{ y: cardY, scale: cardScale }}>
-     <${M.div} className="min-h-[300px] max-[700px]:min-h-[240px] bg-gradient-to-br from-[#fffdf6] to-[#f4e6c6] border border-gold grid place-items-center relative overflow-hidden p-7 max-[700px]:py-6 max-[700px]:px-[18px] text-wine shadow-[0_12px_30px_rgba(84,19,29,0.08)] before:content-[''] before:absolute before:inset-3.5 max-[700px]:before:inset-2.5 before:border before:border-gold/60" initial=${{ opacity: 0, y: 28 }} whileInView=${{ opacity: 1, y: 0 }} viewport=${{ once: true, amount: .08 }} transition=${{ duration: .85, ease: easeExpo }}>
+   
+<${Recede} dy=${40}>
+  <div className="flex justify-center mt-8 px-3">
+    <${M.div}
+      className="w-full max-w-2xl min-h-[300px] bg-gradient-to-br from-[#fffdf6] to-[#f4e6c6] border border-gold relative overflow-hidden p-8 max-[700px]:p-6 text-center shadow-[0_12px_30px_rgba(84,19,29,0.08)] before:content-[''] before:absolute before:inset-3 before:border before:border-gold/60 grid place-items-center"
+      initial=${{ opacity: 0, y: 28 }}
+      whileInView=${{ opacity: 1, y: 0 }}
+      viewport=${{ once: true }}
+      transition=${{ duration: .85, ease: easeExpo }}
+    >
       <div className="absolute top-0 bottom-0 left-0 w-[45%] bg-gradient-to-r from-transparent via-white/70 to-transparent pointer-events-none kf-shimmer"/>
-      <div className="relative kf-float">
-       <div className="font-mr text-[clamp(15px,4vw,18px)] text-gold tracking-wide mb-1.5">॥ शुभ मंगल सावधान ॥</div>
-       <div className="font-en font-medium text-[clamp(28px,7vw,40px)] leading-tight text-wine">Vaishnavi <span className="italic text-gold text-[.85em]">&</span> Shailesh</div>
-       <div className="font-mr text-[clamp(15px,4vw,18px)] text-wine2 mt-1">चि. सौ. का. वैष्णवी ♥ चि. शैलेश</div>
-       <div className=${ORN + " my-3"}>❧</div>
-       <div className="font-en italic font-medium text-[clamp(24px,6.5vw,34px)] text-gold">28 · 02 · 2027</div>
-       <div className="font-mr text-[clamp(13px,3.6vw,15px)] leading-[1.8] text-muted mt-1">अभिजित मुहूर्त · दुपारी १२:११ वाजता</div>
+
+      <div className="relative z-10 w-full text-center">
+        <div className="text-gold text-2xl mb-3">✦</div>
+
+        <h3 className="font-en text-[clamp(28px,7vw,38px)] text-wine mb-3">
+          Treat Imperial Hotel
+        </h3>
+
+        <div className="w-16 h-px bg-gold/60 mx-auto mb-5"/>
+
+        <p className="font-mr text-[clamp(15px,4vw,17px)] leading-[2] text-[#65544b] my-4">
+          ट्रीट इम्पेरियल हॉटेल,<br/>
+          सान्या मोटर्सच्या बाजूला,<br/>
+          एपीआय कॉर्नर, सिडको उड्डाण पुला जवळ,<br/>
+          छत्रपती संभाजीनगर, 431003.
+        </p>
+
+        <div className="flex justify-center mt-5">
+          <${M.a}
+            className=${BTN + " group gap-2"}
+            target="_blank"
+            rel="noopener"
+            href="https://www.google.com/maps/search/?api=1&query=Treat+Imperial+Hotel+API+Corner+Chhatrapati+Sambhajinagar+431003"
+            whileHover=${canHover ? { y: -3 } : undefined}
+            whileTap=${{ scale: .96 }}
+          >
+            Get Directions
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.9">
+              <path d="M4.5 11.5l7-7M6 4.5h5.5V10"/>
+            </svg>
+          <//>
+        </div>
       </div>
-     <//>
     <//>
-    <${M.div} ...${rv(.15)}>
-     <${M.div} className="overflow-hidden" initial="hidden" whileInView="show" viewport=${{ once: true, amount: .15 }}><${M.h3} className="font-en text-[clamp(26px,7vw,34px)] leading-tight text-wine mb-3" variants=${{ hidden: { y: "110%" }, show: { y: 0, transition: { duration: .8, ease: easeExpo } } }}>Treat Imperial Hotel<//><//>
-     <${M.div} className="w-14 h-px bg-gold/60 mx-auto mb-3 origin-center" initial=${{ scaleX: 0 }} whileInView=${{ scaleX: 1 }} viewport=${{ once: true, amount: .2 }} transition=${{ delay: .18, duration: .7, ease: easeExpo }}/>
-     <p className="font-mr text-[clamp(15px,4vw,16px)] leading-[1.95] text-[#65544b] my-4">ट्रीट इम्पेरियल हॉटेल,<br/>सान्या मोटर्सच्या बाजूला,<br/>एपीआय कॉर्नर, सिडको उड्डाण पुला जवळ,<br/>छत्रपती संभाजीनगर, 431003.</p>
-     <${M.a} className=${BTN + " group gap-2"} target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Treat+Imperial+Hotel+API+Corner+Chhatrapati+Sambhajinagar+431003" whileHover=${canHover ? { y: -3 } : undefined} whileTap=${{ scale: .96 }}>Get directions <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="transition-transform duration-300 group-hover:translate-x-[2px] group-hover:-translate-y-[2px]"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg><//><//>
-   </div><//>
+  </div>
+<//>
+
   </div></section>`;
     }
 
@@ -1164,7 +1298,7 @@ ${Array.from({ length: 12 }, (_, i) => h`<ellipse key=${i} rx="9" ry=${rev ? 30 
    ${SKY_LANTERNS.map((q, i) => h`<div key=${i} className="absolute kf-sky-lantern" style=${{ left: q.l + "%", bottom: q.b, width: q.w, height: q.w * 1.3, "--dur": q.d + "s", "--del": -q.dl + "s", "--lx": q.lx }}><${MiniSkyLantern}/></div>`)}
    ${wishes.map(w => h`<${M.div} key=${w.id} className="absolute pointer-events-none w-8 h-10 -ml-4 -mt-5" style=${{ left: w.x, top: w.y }} initial=${{ opacity: 0, scale: .55, y: 0, x: 0 }} animate=${{ opacity: [0, .95, .85, 0], scale: [.55, 1.05, .85, .45], y: -270, x: [0, 14, -10, 8] }} transition=${{ duration: 7, ease: [.33, 0, .4, 1] }}><${MiniSkyLantern}/><//>`)}
   </div>
-  <${M.div} className="relative z-[2]" ...${rv()}><${M.img} className="w-[110px] max-[700px]:w-[92px] mx-auto bg-[#fffaf0] rounded-full p-3.5 max-[700px]:p-[11px] border-2 border-gold" src=${LOGO} alt="Logo" animate=${{ y: [0, -8, 0] }} transition=${{ duration: 5, repeat: Infinity, ease: "easeInOut" }}/><p className="font-mr text-[clamp(14px,4vw,15px)] leading-[1.9] my-4">॥ श्री गणेशाय नमः ॥<br/>आपली उपस्थिती प्रार्थनीय आहे.</p><div className="text-[10px] tracking-[3px] text-gold2 mt-6">28 FEBRUARY 2027 · CHHATRAPATI SAMBHAJINAGAR</div><//>
+  <${M.div} className="relative z-[2]" ...${rv()}><${M.img} className="w-[110px] max-[700px]:w-[92px] mx-auto bg-[#fffaf0] rounded-full p-3.5 max-[700px]:p-[11px] border-2 border-gold" src=${LOGO} alt="Logo" animate=${{ y: [0, -8, 0] }} transition=${{ duration: 5, repeat: Infinity, ease: "easeInOut" }}/><p className="font-mr text-[clamp(14px,4vw,15px)] leading-[1.9] my-4">॥ श्री गणेशाय नमः ॥<br/>आपली उपस्थिती प्रार्थनीय आहे.</p><div className="text-[10px] tracking-[3px] text-gold2 mt-6"></div><//>
  </footer>`;
     }
 
@@ -1197,9 +1331,9 @@ ${Array.from({ length: 12 }, (_, i) => h`<ellipse key=${i} rx="9" ry=${rev ? 30 
    <${Recede} dy=${36}><${M.div} ...${rv()}><div className=${K + " text-gold"}>An invitation from our families</div><h2 className=${H2 + " text-wine"}>With the blessings of Ganesh ji</h2>
    <p className="font-mr text-[clamp(15px,4.2vw,18px)] leading-[1.95] text-wine my-4">॥ श्री गणेशाय नमः ॥<br/>सहकुटुंब, सहपरिवार व इष्टमित्रांसह उपस्थित राहून<br/>वधू-वरांस शुभाशीर्वाद द्यावेत, ही विनंती.</p><div className=${ORN}>❧</div><//><//>
    <${Recede} dy=${40}><${RoyalScroll}><div className="grid grid-cols-[1fr_auto_1fr] max-[700px]:grid-cols-1 gap-[30px] max-[700px]:gap-5 items-center">
-    <div className=${PERSON}><div className="font-mr text-gold mb-2.5">वधू</div><h3 className="font-en font-medium text-[clamp(30px,7vw,38px)] text-wine mb-1.5">Vaishnavi</h3><div className="font-mr text-[17px] text-wine mb-3">चि. सौ. का. वैष्णवी</div><p className="font-mr text-[15px] leading-[1.9] text-[#66554c] m-0">(सौ. संगीता व श्री. दिलीप अंबादासराव राजुरकर, राहणार छत्रपती संभाजीनगर यांची कन्या)</p></div>
+    <div className=${PERSON}><div className="font-mr text-gold mb-2.5">वधू</div><h3 className="font-en font-medium text-[clamp(30px,7vw,38px)] text-wine mb-1.5">वैष्णवी</h3><p className="font-mr text-[15px] leading-[1.9] text-[#66554c] m-0">(सौ. संगीता व श्री. दिलीप अंबादासराव राजुरकर, राहणार छत्रपती संभाजीनगर यांची कन्या)</p></div>
     <div className="text-[46px] max-[700px]:text-[32px] text-gold"><${M.div} animate=${{ scale: [1, 1.25, 1] }} transition=${{ duration: 1.8, repeat: Infinity }}>❦<//></div>
-    <div className=${PERSON}><div className="font-mr text-gold mb-2.5">वर</div><h3 className="font-en font-medium text-[clamp(30px,7vw,38px)] text-wine mb-1.5">Shailesh</h3><div className="font-mr text-[17px] text-wine mb-3">चि. शैलेश</div><p className="font-mr text-[15px] leading-[1.9] text-[#66554c] m-0">(सौ. निता व श्री. निळकंठ गंगाधरराव आगरमोरे, राहणार गौळ, तालुका पुसद, जिल्हा यवतमाळ यांचे ज्येष्ठ चिरंजीव व कै. गंगाधरराव कोडोपंत आगरमोरे यांचे नातू)</p></div>
+    <div className=${PERSON}><div className="font-mr text-gold mb-2.5">वर</div><h3 className="font-en font-medium text-[clamp(30px,7vw,38px)] text-wine mb-1.5">शैलेश</h3><p className="font-mr text-[15px] leading-[1.9] text-[#66554c] m-0">(सौ. निता व श्री. निळकंठ गंगाधरराव आगरमोरे, राहणार गौळ, तालुका पुसद, जिल्हा यवतमाळ यांचे ज्येष्ठ चिरंजीव व कै. गंगाधरराव कोडोपंत आगरमोरे यांचे नातू)</p></div>
    </div>
    <div><p className="max-w-[680px] mx-auto mt-[30px] font-mr text-[clamp(15px,4.2vw,17px)] leading-[1.95]">यांचा शुभविवाह रविवार, दिनांक २८/०२/२०२७ रोजी दुपारी १२:११ वाजता अभिजित मुहूर्तावर करण्याचे योजिले आहे.</p><p className="font-mr text-wine font-bold mt-6 mb-1">आपले विनीत</p></div><//><//>
   </div></section>
