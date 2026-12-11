@@ -1050,10 +1050,10 @@ ${Array.from({ length: 12 }, (_, i) => h`<ellipse key=${i} rx="9" ry=${rev ? 30 
     }
 
     const E = [
-      ["Saturday · 27 February 2027", "साखरपुडा", "शनिवार दिनांक २७/०२/२०२७ रोजी", "संध्याकाळी ६:०० वाजता.", "./celebration3.jpeg"],
-      ["Saturday · 27 February 2027", "सिमंती पूजन", "शनिवार दिनांक २७/०२/२०२७ रोजी", "रात्री ९:०० वाजता, विवाह स्थळी.", "./celebration2.jpeg"],
-      ["Sunday · 28 February 2027", "हळद समारंभ", "रविवार दिनांक २८/०२/२०२७ रोजी", "सकाळी ८:३० वाजता.", "./celebration1.jpeg"],
-      ["Sunday · 28 February 2027", "शुभविवाह", "रविवार दिनांक २८/०२/२०२७ रोजी", "दुपारी १२:११ वाजता, अभिजित मुहूर्तावर.", "./celebration4.jpeg"]
+      ["Saturday · 27 February 2027", "साखरपुडा", "शनिवार दिनांक २७/०२/२०२७ रोजी", "संध्याकाळी ६:०० वाजता.", "./celebration3.jpeg", "object-[center_68%]"],
+      ["Saturday · 27 February 2027", "सिमंती पूजन", "शनिवार दिनांक २७/०२/२०२७ रोजी", "रात्री ९:०० वाजता, विवाह स्थळी.", "./celebration2.jpeg", "object-[center_72%]"],
+      ["Sunday · 28 February 2027", "हळद समारंभ", "रविवार दिनांक २८/०२/२०२७ रोजी", "सकाळी ८:३० वाजता.", "./celebration1.jpeg", "object-[center_68%]"],
+      ["Sunday · 28 February 2027", "शुभविवाह", "रविवार दिनांक २८/०२/२०२७ रोजी", "दुपारी १२:११ वाजता, अभिजित मुहूर्तावर.", "./celebration4.jpeg", "object-center"]
     ];
     const CelebrationCard = ({ e, k, total, progress }) => {
       const isLast = k === total - 1;
@@ -1068,25 +1068,23 @@ ${Array.from({ length: 12 }, (_, i) => h`<ellipse key=${i} rx="9" ry=${rev ? 30 
       const noMotion = typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
       return h`<div className="sticky" style=${{ top: `calc(clamp(64px,12svh,104px) + ${k * 18}px)`, zIndex: k + 2 }}>
    <${M.div} className="will-change-transform origin-top" style=${isLast || noMotion ? undefined : { scale, y }}>
-    <${M.article} className="relative flex flex-col justify-center min-h-[215px] sm:min-h-[252px] pt-8 pb-7 px-4 sm:pt-9 sm:pb-8 sm:px-7 bg-[#fffaf0] border border-gold/65 outline outline-1 outline-gold/25 -outline-offset-8 text-center shadow-[0_16px_38px_rgba(84,19,29,0.14)]" initial=${{ opacity: 0, y: 36, scale: .97 }} whileInView=${{ opacity: 1, y: 0, scale: 1 }} viewport=${{ once: true, amount: .14 }} transition=${{ duration: .75, ease: easeExpo }} whileHover=${canHover ? { y: -3 } : undefined}>
+    <${M.article} className="group relative flex flex-col justify-center min-h-[260px] sm:min-h-[305px] pt-9 pb-8 px-6 sm:pt-11 sm:pb-10 sm:px-9 bg-[#fffaf0] border border-gold/75 outline outline-1 outline-gold/35 -outline-offset-8 text-center shadow-[0_18px_40px_rgba(84,19,29,0.16)]" initial=${{ opacity: 0, y: 36, scale: .97 }} whileInView=${{ opacity: 1, y: 0, scale: 1 }} viewport=${{ once: true, amount: .14 }} transition=${{ duration: .75, ease: easeExpo }} whileHover=${canHover ? { y: -3 } : undefined}>
+     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
+      <img src=${e[4]} alt="" loading="lazy" decoding="async" className=${"w-full h-full object-cover block transition-transform duration-700 ease-out group-hover:scale-[1.03] " + e[5]}/>
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_44%,rgba(255,250,240,0.90)_0%,rgba(255,250,240,0.72)_50%,rgba(255,250,240,0.14)_100%)]"/>
+      <div className="absolute inset-0 bg-gradient-to-t from-[#3a0d15]/35 via-transparent to-[#3a0d15]/15 shadow-[inset_0_0_44px_rgba(58,13,21,0.28)]"/>
+     </div>
      ${!isLast && !noMotion && h`<${M.div} aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#3a1219] z-[5]" style=${{ opacity: shade }}/>`}
-     <${M.div} aria-hidden="true" className="absolute -top-3 left-1/2 -translate-x-1/2 z-[4] w-6 h-6 rounded-full bg-wine border border-gold2 grid place-items-center shadow-[0_0_12px_rgba(226,185,105,0.45)]" initial=${{ scale: .4, opacity: 0 }} whileInView=${{ scale: 1, opacity: 1 }} viewport=${{ once: true, amount: .35 }} transition=${{ duration: .55, ease: easeExpo }}>
+     <${M.div} aria-hidden="true" className="absolute -top-3 left-1/2 -translate-x-1/2 z-[6] w-6 h-6 rounded-full bg-wine border border-gold2 grid place-items-center shadow-[0_0_12px_rgba(226,185,105,0.45)]" initial=${{ scale: .4, opacity: 0 }} whileInView=${{ scale: 1, opacity: 1 }} viewport=${{ once: true, amount: .35 }} transition=${{ duration: .55, ease: easeExpo }}>
        <span className="w-2 h-2 rounded-full bg-[#ffe58f] kf-glow"/>
      <//>
-     <div className="relative z-[2] flex items-center justify-between gap-3 sm:gap-6">
-      <div className="flex-1 min-w-0 text-center">
-       <div className="text-[clamp(10px,2.5vw,12px)] tracking-[1.6px] text-gold uppercase mb-2 sm:mb-3">${e[0]}</div>
-       <${M.div} className="overflow-hidden my-1.5 sm:my-2" initial="hidden" whileInView="show" viewport=${{ once: true, amount: .15 }}>
-        <${M.h3} className="font-mr text-[clamp(20px,5.2vw,27px)] leading-tight py-0.5 text-wine m-0" variants=${{ hidden: { y: "110%" }, show: { y: 0, transition: { delay: .12, duration: .8, ease: easeExpo } } }}>${e[1]}<//>
-       <//>
-       <${M.div} className="w-12 h-px bg-gold/65 mx-auto my-2 sm:my-3 origin-center" initial=${{ scaleX: 0 }} whileInView=${{ scaleX: 1 }} viewport=${{ once: true, amount: .2 }} transition=${{ delay: .24, duration: .7, ease: easeExpo }}/>
-       <${M.p} className="font-mr text-[clamp(12.5px,3.3vw,16px)] leading-[1.8] m-0 text-[#4d3b34]" initial=${{ opacity: 0, y: 10 }} whileInView=${{ opacity: 1, y: 0 }} viewport=${{ once: true, amount: .2 }} transition=${{ delay: .28, duration: .75, ease: easeExpo }}>${e[2]}<br/>${e[3]}<//>
-      </div>
-      <div className="relative shrink-0 w-[112px] h-[112px] min-[420px]:w-[132px] min-[420px]:h-[132px] sm:w-[178px] sm:h-[178px] p-[3px] bg-gradient-to-br from-[#f3d9a2] via-[#e2bf77] to-[#b58a43] shadow-[0_6px_18px_rgba(84,19,29,0.10)]">
-       <div className="w-full h-full bg-[#fffaf0] p-[2px]">
-        <img src=${e[4]} alt=${e[1]} loading="lazy" decoding="async" className="w-full h-full object-cover block"/>
-       </div>
-      </div>
+     <div className="relative z-[2] max-w-[360px] mx-auto text-center">
+      <div className="text-[clamp(10px,2.6vw,12px)] font-medium tracking-[1.8px] text-[#966a24] uppercase mb-2 sm:mb-2.5">${e[0]}</div>
+      <${M.div} className="overflow-hidden my-1.5 sm:my-2" initial="hidden" whileInView="show" viewport=${{ once: true, amount: .15 }}>
+       <${M.h3} className="font-mr font-medium text-[clamp(22px,5.6vw,29px)] leading-tight py-0.5 text-wine m-0 drop-shadow-[0_1px_8px_rgba(255,250,240,0.85)]" variants=${{ hidden: { y: "110%" }, show: { y: 0, transition: { delay: .12, duration: .8, ease: easeExpo } } }}>${e[1]}<//>
+      <//>
+      <${M.div} className="w-12 h-px bg-gold/80 mx-auto my-2.5 sm:my-3 origin-center" initial=${{ scaleX: 0 }} whileInView=${{ scaleX: 1 }} viewport=${{ once: true, amount: .2 }} transition=${{ delay: .24, duration: .7, ease: easeExpo }}/>
+      <${M.p} className="font-mr font-medium text-[clamp(13.5px,3.6vw,16px)] leading-[1.85] m-0 text-[#3b2925] drop-shadow-[0_1px_8px_rgba(255,250,240,0.85)]" initial=${{ opacity: 0, y: 10 }} whileInView=${{ opacity: 1, y: 0 }} viewport=${{ once: true, amount: .2 }} transition=${{ delay: .28, duration: .75, ease: easeExpo }}>${e[2]}<br/>${e[3]}<//>
      </div>
     <//>
    <//>
