@@ -1007,7 +1007,7 @@ ${Array.from({ length: 12 }, (_, i) => h`<ellipse key=${i} rx="9" ry=${rev ? 30 
       const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start 86%", "start 24%"] });
       const sp = useSpring(p, { stiffness: 190, damping: 28, restDelta: .001 });
       const clipBottom = useTransform(sp, [0, 1], [100, 0]);
-      const clipPath = useTransform(clipBottom, v => `inset(0% 0% ${v}% 0%)`);
+      const clipPath = useTransform(clipBottom, v => `inset(0% -100vw ${v}% -100vw)`);
       const rollerY = useTransform(sp, [0, 1], [-bh, 0]);
       const spin = useTransform(sp, [0, 1], [0, 720]);
       const curlOpacity = useTransform(sp, [0, .06, .94, 1], [.35, 1, 1, .55]);
@@ -1020,6 +1020,106 @@ ${Array.from({ length: 12 }, (_, i) => h`<ellipse key=${i} rx="9" ry=${rev ? 30 
           <${M.div} aria-hidden="true" style=${{ opacity: curlOpacity }} className="mx-2 sm:mx-3 h-3 -mt-3 bg-gradient-to-b from-transparent via-[#e8d5ac]/85 to-[#b58a43]/55 pointer-events-none"/>
           <${ScrollRoller} spin=${spin} bottom=${true}/>
         <//>
+      </div>`;
+    }
+
+    function Gathbandhan({ secRef, knotRef }) {
+      const hostRef = useRef(), pathLRef = useRef(), pathRRef = useRef(), beadLRef = useRef(), beadRRef = useRef();
+      const [box, setBox] = useState(null);
+      const reduced = typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const [tied, setTied] = useState(reduced);
+      const { scrollYProgress } = useScroll({ target: secRef, offset: ["start 85%", "center 50%"] });
+      const lagR = useTransform(scrollYProgress, [.06, 1], [0, 1]);
+      const pL = useSpring(scrollYProgress, { stiffness: 65, damping: 24, mass: .9 });
+      const pR = useSpring(lagR, { stiffness: 52, damping: 23, mass: 1.05 });
+
+      useEffect(() => {
+        const measure = () => {
+          const sec = secRef.current, host = hostRef.current, knot = knotRef.current;
+          if (!sec || !host || !knot) return;
+          const sr = sec.getBoundingClientRect(), hr = host.getBoundingClientRect(), kr = knot.getBoundingClientRect();
+          if (!sr.width || !sr.height) return;
+          const sx = hr.width / (host.offsetWidth || hr.width || 1);
+          const sy = hr.height / (host.offsetHeight || hr.height || 1);
+          setBox({
+            left: (sr.left - hr.left) / sx,
+            top: (sr.top - hr.top) / sy,
+            w: sr.width / sx,
+            h: sr.height / sy,
+            kx: (kr.left + kr.width / 2 - sr.left) / sx,
+            ky: (kr.top + kr.height / 2 - sr.top) / sy,
+          });
+        };
+        measure();
+        const ro = new ResizeObserver(measure);
+        if (secRef.current) ro.observe(secRef.current);
+        if (hostRef.current) ro.observe(hostRef.current);
+        if (knotRef.current) ro.observe(knotRef.current);
+        addEventListener("resize", measure, { passive: true });
+        document.fonts?.ready?.then(measure);
+        return () => { ro.disconnect(); removeEventListener("resize", measure); };
+      }, [secRef, knotRef]);
+
+      const { dL, dR } = useMemo(() => {
+        if (!box) return { dL: "", dR: "" };
+        const { w, h, kx, ky } = box, mob = w < 700;
+        const yOff = mob ? 34 : 52, crest = mob ? 62 : 108, dip = mob ? 28 : 48;
+        const yL0 = Math.max(24, Math.min(h - 24, ky - yOff));
+        const yR0 = Math.max(24, Math.min(h - 24, ky + yOff));
+        return {
+          dL: `M 0 ${yL0} C ${kx * .34} ${ky - crest}, ${kx * .68} ${ky + dip}, ${kx} ${ky}`,
+          dR: `M ${w} ${yR0} C ${kx + (w - kx) * .66} ${ky + crest}, ${kx + (w - kx) * .32} ${ky - dip}, ${kx} ${ky}`,
+        };
+      }, [box]);
+
+      useEffect(() => {
+        if (!box || reduced) return;
+        const updateBead = (pathEl, beadEl, v) => {
+          if (!pathEl || !beadEl) return;
+          const len = pathEl.getTotalLength();
+          if (!len || v <= .01 || v >= .99) { beadEl.setAttribute("opacity", "0"); return; }
+          const pt = pathEl.getPointAtLength(Math.max(0, Math.min(1, v)) * len);
+          beadEl.setAttribute("cx", pt.x.toFixed(1));
+          beadEl.setAttribute("cy", pt.y.toFixed(1));
+          beadEl.setAttribute("opacity", "1");
+        };
+        const checkTie = () => {
+          if (pL.get() >= .985 && pR.get() >= .985) setTied(true);
+        };
+        updateBead(pathLRef.current, beadLRef.current, pL.get());
+        updateBead(pathRRef.current, beadRRef.current, pR.get());
+        checkTie();
+        const u1 = pL.on("change", v => { updateBead(pathLRef.current, beadLRef.current, v); checkTie(); });
+        const u2 = pR.on("change", v => { updateBead(pathRRef.current, beadRRef.current, v); checkTie(); });
+        return () => { u1(); u2(); };
+      }, [box, dL, dR, reduced, pL, pR]);
+
+      return h`<div ref=${hostRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2]">
+       ${box && h`<svg className="absolute overflow-visible pointer-events-none" style=${{ left: box.left, top: box.top, width: box.w, height: box.h }} viewBox=${`0 0 ${box.w} ${box.h}`}>
+        <defs>
+         <radialGradient id="gGathGlow"><stop offset="0" stopColor="#ffe58f" stopOpacity=".82"/><stop offset=".55" stopColor="#e3a72f" stopOpacity=".28"/><stop offset="1" stopColor="#e3a72f" stopOpacity="0"/></radialGradient>
+         <mask id="gathMaskL"><${M.path} d=${dL} fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" style=${{ pathLength: reduced ? 1 : pL }}/></mask>
+         <mask id="gathMaskR"><${M.path} d=${dR} fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" style=${{ pathLength: reduced ? 1 : pR }}/></mask>
+        </defs>
+        <${M.path} ref=${pathLRef} d=${dL} fill="none" stroke="#b3202a" strokeWidth="2" strokeLinecap="round" style=${{ pathLength: reduced ? 1 : pL }}/>
+        <path d=${dL} fill="none" stroke="#f2949a" strokeWidth=".9" strokeDasharray="2.5 3.5" strokeLinecap="round" opacity=".82" mask="url(#gathMaskL)"/>
+        <${M.path} ref=${pathRRef} d=${dR} fill="none" stroke="#e3a72f" strokeWidth="2" strokeLinecap="round" style=${{ pathLength: reduced ? 1 : pR }}/>
+        <path d=${dR} fill="none" stroke="#fbe39c" strokeWidth=".9" strokeDasharray="2.5 3.5" strokeLinecap="round" opacity=".85" mask="url(#gathMaskR)"/>
+        ${!reduced && h`<g>
+         <circle ref=${beadLRef} r="3.2" fill="#f3d489" stroke="#8f5d17" strokeWidth=".8" opacity="0"/>
+         <circle ref=${beadRRef} r="3.2" fill="#f3d489" stroke="#8f5d17" strokeWidth=".8" opacity="0"/>
+        </g>`}
+        ${tied && h`<g transform=${`translate(${box.kx},${box.ky})`}>
+         ${!reduced && h`<${M.circle} cx="0" cy="0" r="20" fill="url(#gGathGlow)" initial=${{ scale: .4, opacity: 0 }} animate=${{ scale: [.4, 1.9, 1.3], opacity: [0, .85, 0] }} transition=${{ duration: 1.1, delay: .2, ease: "easeOut" }}/>`}
+         <${M.g} style=${{ transformOrigin: "0px 2px" }} animate=${reduced ? undefined : { rotate: [-3.5, 3.5, -3.5] }} transition=${reduced ? undefined : { duration: 4.2, repeat: Infinity, ease: "easeInOut" }}>
+          <${M.path} d="M-1 2 Q-7 13 -11 22" fill="none" stroke="#b3202a" strokeWidth="1.8" strokeLinecap="round" initial=${reduced ? false : { pathLength: 0, opacity: 0 }} animate=${{ pathLength: 1, opacity: 1 }} transition=${reduced ? { duration: 0 } : { duration: .55, delay: .45, ease: easeExpo }}/>
+          <${M.path} d="M1 2 Q7 13 11 22" fill="none" stroke="#e3a72f" strokeWidth="1.8" strokeLinecap="round" initial=${reduced ? false : { pathLength: 0, opacity: 0 }} animate=${{ pathLength: 1, opacity: 1 }} transition=${reduced ? { duration: 0 } : { duration: .55, delay: .5, ease: easeExpo }}/>
+         <//>
+         <${M.path} d="M-7 -2 C-10 -9 2 -10 5 -2 C7 5 -3 8 -6 2 Z" fill="none" stroke="#b3202a" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" initial=${reduced ? false : { pathLength: 0, opacity: 0 }} animate=${{ pathLength: 1, opacity: 1 }} transition=${reduced ? { duration: 0 } : { duration: .9, ease: easeExpo }}/>
+         <${M.path} d="M7 -2 C10 -9 -2 -10 -5 -2 C-7 5 3 8 6 2 Z" fill="none" stroke="#e3a72f" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" initial=${reduced ? false : { pathLength: 0, opacity: 0 }} animate=${{ pathLength: 1, opacity: 1 }} transition=${reduced ? { duration: 0 } : { duration: .9, delay: .08, ease: easeExpo }}/>
+         <${M.circle} cx="0" cy="0" r="2.7" fill="#f3d489" stroke="#8f5d17" strokeWidth=".8" initial=${reduced ? false : { scale: 0, opacity: 0 }} animate=${{ scale: 1, opacity: 1 }} transition=${reduced ? { duration: 0 } : { duration: .4, delay: .45, ease: easeExpo }}/>
+        </g>`}
+       </svg>`}
       </div>`;
     }
 
@@ -1066,26 +1166,94 @@ ${Array.from({ length: 12 }, (_, i) => h`<ellipse key=${i} rx="9" ry=${rev ? 30 
       const y = useSpring(rawY, { stiffness: 220, damping: 30, mass: .4 });
       const shade = useSpring(rawShade, { stiffness: 220, damping: 30, mass: .4 });
       const noMotion = typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const imgWrapRef = useRef(), turbRef = useRef();
+      const [box, setBox] = useState(null);
+      const [shown, setShown] = useState(noMotion);
+      const [done, setDone] = useState(noMotion);
+      const stagger = k * .2;
+      const filterId = `wc-filter-${k}`, maskId = `wc-mask-${k}`;
+
+      useEffect(() => {
+        const el = imgWrapRef.current;
+        if (!el) return;
+        const measure = () => {
+          const w = el.offsetWidth, h = el.offsetHeight;
+          if (w && h) setBox({ w, h });
+        };
+        measure();
+        const ro = new ResizeObserver(measure);
+        ro.observe(el);
+        return () => ro.disconnect();
+      }, []);
+
+      useEffect(() => {
+        if (!shown || noMotion || done) return;
+        let raf = 0, t0 = 0;
+        const dur = 1600, wait = stagger * 1000;
+        const step = (ts) => {
+          if (!t0) t0 = ts;
+          const dt = ts - t0 - wait;
+          if (dt > 0) {
+            const t = Math.min(1, dt / dur);
+            const eased = 1 - Math.pow(1 - t, 3);
+            const bf = (.022 + eased * .014).toFixed(4);
+            turbRef.current?.setAttribute("baseFrequency", bf);
+            if (t >= 1) return;
+          }
+          raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+        return () => cancelAnimationFrame(raf);
+      }, [shown, noMotion, done, stagger]);
+
+      const mob = box ? box.w < 460 : false;
+      const cx = box ? box.w * .16 : 0, cy = box ? box.h * .84 : 0;
+      const rad = box ? Math.hypot(box.w, box.h) * 1.15 : 0;
+      const maskStyle = !noMotion && !done && box ? {
+        maskImage: `url(#${maskId})`,
+        WebkitMaskImage: `url(#${maskId})`,
+        maskRepeat: "no-repeat",
+        WebkitMaskRepeat: "no-repeat",
+        maskSize: "100% 100%",
+        WebkitMaskSize: "100% 100%",
+      } : undefined;
+
       return h`<div className="sticky" style=${{ top: `calc(clamp(64px,12svh,104px) + ${k * 18}px)`, zIndex: k + 2 }}>
    <${M.div} className="will-change-transform origin-top" style=${isLast || noMotion ? undefined : { scale, y }}>
-    <${M.article} className="group relative flex flex-col justify-center min-h-[260px] sm:min-h-[305px] pt-9 pb-8 px-6 sm:pt-11 sm:pb-10 sm:px-9 bg-[#fffaf0] border border-gold/75 outline outline-1 outline-gold/35 -outline-offset-8 text-center shadow-[0_18px_40px_rgba(84,19,29,0.16)]" initial=${{ opacity: 0, y: 36, scale: .97 }} whileInView=${{ opacity: 1, y: 0, scale: 1 }} viewport=${{ once: true, amount: .14 }} transition=${{ duration: .75, ease: easeExpo }} whileHover=${canHover ? { y: -3 } : undefined}>
-     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
-      <img src=${e[4]} alt="" loading="lazy" decoding="async" className=${"w-full h-full object-cover block transition-transform duration-700 ease-out group-hover:scale-[1.03] " + e[5]}/>
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_44%,rgba(255,250,240,0.90)_0%,rgba(255,250,240,0.72)_50%,rgba(255,250,240,0.14)_100%)]"/>
-      <div className="absolute inset-0 bg-gradient-to-t from-[#3a0d15]/35 via-transparent to-[#3a0d15]/15 shadow-[inset_0_0_44px_rgba(58,13,21,0.28)]"/>
+    <${M.article} className="group relative flex flex-col justify-center min-h-[260px] sm:min-h-[305px] pt-9 pb-8 px-6 sm:pt-11 sm:pb-10 sm:px-9 bg-[#fffaf0] border border-gold/75 outline outline-1 outline-gold/35 -outline-offset-8 text-center shadow-[0_18px_40px_rgba(84,19,29,0.16)]" viewport=${{ once: true, amount: .3 }} onViewportEnter=${() => setShown(true)} whileHover=${canHover ? { y: -3 } : undefined}>
+     <div ref=${imgWrapRef} aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
+      ${!noMotion && box && h`<svg className="absolute w-0 h-0 pointer-events-none overflow-hidden" aria-hidden="true">
+       <defs>
+        <filter id=${filterId} x="-30%" y="-30%" width="160%" height="160%">
+         <feTurbulence ref=${turbRef} type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed=${k * 17 + 5} result="noise"/>
+         <feDisplacementMap in="SourceGraphic" in2="noise" scale=${mob ? 22 : 34} xChannelSelector="R" yChannelSelector="G" result="displaced"/>
+         <feGaussianBlur in="displaced" stdDeviation=${mob ? 3.5 : 7}/>
+        </filter>
+        <mask id=${maskId} maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width=${box.w} height=${box.h}>
+         <${M.g} style=${{ transformOrigin: `${cx}px ${cy}px` }} initial=${{ scale: 0, opacity: 0 }} animate=${shown ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }} transition=${{ scale: { duration: 1.6, delay: stagger, ease }, opacity: { duration: .18, delay: stagger } }} onAnimationComplete=${() => { if (shown) setDone(true); }}>
+          <ellipse cx=${cx} cy=${cy} rx=${rad * 1.05} ry=${rad * .92} fill="#fff" filter=${`url(#${filterId})`}/>
+         <//>
+        </mask>
+       </defs>
+      </svg>`}
+      <div className=${"absolute inset-0 transition-opacity duration-150 " + (box || noMotion ? "opacity-100" : "opacity-0")} style=${maskStyle}>
+       <img src=${e[4]} alt="" loading="lazy" decoding="async" className=${"w-full h-full object-cover block transition-transform duration-700 ease-out group-hover:scale-[1.03] " + e[5]}/>
+       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_44%,rgba(255,250,240,0.90)_0%,rgba(255,250,240,0.72)_50%,rgba(255,250,240,0.14)_100%)]"/>
+       <div className="absolute inset-0 bg-gradient-to-t from-[#3a0d15]/35 via-transparent to-[#3a0d15]/15 shadow-[inset_0_0_44px_rgba(58,13,21,0.28)]"/>
+      </div>
      </div>
      ${!isLast && !noMotion && h`<${M.div} aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#3a1219] z-[5]" style=${{ opacity: shade }}/>`}
-     <${M.div} aria-hidden="true" className="absolute -top-3 left-1/2 -translate-x-1/2 z-[6] w-6 h-6 rounded-full bg-wine border border-gold2 grid place-items-center shadow-[0_0_12px_rgba(226,185,105,0.45)]" initial=${{ scale: .4, opacity: 0 }} whileInView=${{ scale: 1, opacity: 1 }} viewport=${{ once: true, amount: .35 }} transition=${{ duration: .55, ease: easeExpo }}>
+     <${M.div} aria-hidden="true" className="absolute -top-3 left-1/2 -translate-x-1/2 z-[6] w-6 h-6 rounded-full bg-wine border border-gold2 grid place-items-center shadow-[0_0_12px_rgba(226,185,105,0.45)]" initial=${noMotion ? false : { scale: .4, opacity: 0 }} animate=${shown ? { scale: 1, opacity: 1 } : { scale: .4, opacity: 0 }} transition=${{ duration: .55, delay: stagger, ease: easeExpo }}>
        <span className="w-2 h-2 rounded-full bg-[#ffe58f] kf-glow"/>
      <//>
-     <div className="relative z-[2] max-w-[360px] mx-auto text-center">
+     <${M.div} className="relative z-[2] max-w-[360px] mx-auto text-center" initial=${noMotion ? false : { opacity: 0, y: 12 }} animate=${shown ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }} transition=${noMotion ? { duration: 0 } : { duration: .7, delay: stagger + .3, ease }}>
       <div className="text-[clamp(10px,2.6vw,12px)] font-medium tracking-[1.8px] text-[#966a24] uppercase mb-2 sm:mb-2.5">${e[0]}</div>
-      <${M.div} className="overflow-hidden my-1.5 sm:my-2" initial="hidden" whileInView="show" viewport=${{ once: true, amount: .15 }}>
-       <${M.h3} className="font-mr font-medium text-[clamp(22px,5.6vw,29px)] leading-tight py-0.5 text-wine m-0 drop-shadow-[0_1px_8px_rgba(255,250,240,0.85)]" variants=${{ hidden: { y: "110%" }, show: { y: 0, transition: { delay: .12, duration: .8, ease: easeExpo } } }}>${e[1]}<//>
-      <//>
-      <${M.div} className="w-12 h-px bg-gold/80 mx-auto my-2.5 sm:my-3 origin-center" initial=${{ scaleX: 0 }} whileInView=${{ scaleX: 1 }} viewport=${{ once: true, amount: .2 }} transition=${{ delay: .24, duration: .7, ease: easeExpo }}/>
-      <${M.p} className="font-mr font-medium text-[clamp(13.5px,3.6vw,16px)] leading-[1.85] m-0 text-[#3b2925] drop-shadow-[0_1px_8px_rgba(255,250,240,0.85)]" initial=${{ opacity: 0, y: 10 }} whileInView=${{ opacity: 1, y: 0 }} viewport=${{ once: true, amount: .2 }} transition=${{ delay: .28, duration: .75, ease: easeExpo }}>${e[2]}<br/>${e[3]}<//>
-     </div>
+      <div className="overflow-hidden my-1.5 sm:my-2">
+       <${M.h3} className="font-mr font-medium text-[clamp(22px,5.6vw,29px)] leading-tight py-0.5 text-wine m-0 drop-shadow-[0_1px_8px_rgba(255,250,240,0.85)]" initial=${noMotion ? false : { y: "110%" }} animate=${shown ? { y: 0 } : { y: "110%" }} transition=${noMotion ? { duration: 0 } : { delay: stagger + .36, duration: .8, ease: easeExpo }}>${e[1]}<//>
+      </div>
+      <${M.div} className="w-12 h-px bg-gold/80 mx-auto my-2.5 sm:my-3 origin-center" initial=${noMotion ? false : { scaleX: 0 }} animate=${shown ? { scaleX: 1 } : { scaleX: 0 }} transition=${noMotion ? { duration: 0 } : { delay: stagger + .46, duration: .7, ease: easeExpo }}/>
+      <p className="font-mr font-medium text-[clamp(13.5px,3.6vw,16px)] leading-[1.85] m-0 text-[#3b2925] drop-shadow-[0_1px_8px_rgba(255,250,240,0.85)]">${e[2]}<br/>${e[3]}</p>
+     <//>
     <//>
    <//>
   </div>`;
@@ -1211,6 +1379,7 @@ ${Array.from({ length: 12 }, (_, i) => h`<ellipse key=${i} rx="9" ry=${rev ? 30 
     const PERSON = "py-[26px] px-[18px] max-[700px]:py-[22px] max-[700px]:px-4 border-y border-gold bg-gradient-to-b from-[#fffdf6] to-[#fbf1dc]";
     function App() {
       const [phase, setPhase] = useState("gate"), { scrollYProgress: sp } = useScroll(), sx = useSpring(sp, { stiffness: 120, damping: 25 });
+      const invRef = useRef(), knotRef = useRef();
       const open = phase === "open", go = phase !== "gate";
       const handleOpen = () => {
         if (phase !== "gate") return;
@@ -1233,15 +1402,15 @@ ${Array.from({ length: 12 }, (_, i) => h`<ellipse key=${i} rx="9" ry=${rev ? 30 
   <${Hero} go=${go}/>
   ${open && h`<${React.Fragment}>
   <${BlessingRibbon}/>
-  <section className=${SEC + " bg-[#fffaf0] text-center"} id="invitation"><${SectionBg} src="bg-top-bottom.png"/><div className=${WRAP}>
+  <section ref=${invRef} className=${SEC + " bg-[#fffaf0] text-center"} id="invitation"><${SectionBg} src="bg-top-bottom.png"/><div className=${WRAP}>
    <${Recede} dy=${36}><${M.div} ...${rv()}><div className=${K + " text-gold"}>An invitation from our families</div><h2 className=${H2 + " text-wine"}>With the blessings of Ganesh ji</h2>
    <p className="font-mr text-[clamp(15px,4.2vw,18px)] leading-[1.95] text-wine my-4">॥ श्री गणेशाय नमः ॥<br/>सहकुटुंब, सहपरिवार व इष्टमित्रांसह उपस्थित राहून<br/>वधू-वरांस शुभाशीर्वाद द्यावेत, ही विनंती.</p><div className=${ORN}>❧</div><//><//>
-   <${Recede} dy=${40}><${RoyalScroll}><div className="grid grid-cols-[1fr_auto_1fr] max-[700px]:grid-cols-1 gap-[30px] max-[700px]:gap-5 items-center">
-    <div className=${PERSON}><div className="font-mr text-gold mb-2.5">वधू</div><h3 className="font-en font-medium text-[clamp(30px,7vw,38px)] text-wine mb-1.5">वैष्णवी</h3><p className="font-mr text-[15px] leading-[1.9] text-[#66554c] m-0">(सौ. संगीता व श्री. दिलीप अंबादासराव राजुरकर, राहणार छत्रपती संभाजीनगर यांची कन्या)</p></div>
-    <div className="text-[46px] max-[700px]:text-[32px] text-gold"><${M.div} animate=${{ scale: [1, 1.25, 1] }} transition=${{ duration: 1.8, repeat: Infinity }}>❦<//></div>
-    <div className=${PERSON}><div className="font-mr text-gold mb-2.5">वर</div><h3 className="font-en font-medium text-[clamp(30px,7vw,38px)] text-wine mb-1.5">शैलेश</h3><p className="font-mr text-[15px] leading-[1.9] text-[#66554c] m-0">(सौ. निता व श्री. निळकंठ गंगाधरराव आगरमोरे, राहणार गौळ, तालुका पुसद, जिल्हा यवतमाळ यांचे ज्येष्ठ चिरंजीव व कै. गंगाधरराव कोडोपंत आगरमोरे यांचे नातू)</p></div>
+   <${Recede} dy=${40}><${RoyalScroll}><${Gathbandhan} secRef=${invRef} knotRef=${knotRef}/><div className="grid grid-cols-[1fr_auto_1fr] max-[700px]:grid-cols-1 gap-[30px] max-[700px]:gap-5 items-center">
+    <div className=${PERSON}><div className="relative z-[3]"><div className="font-mr text-gold mb-2.5">वधू</div><h3 className="font-en font-medium text-[clamp(30px,7vw,38px)] text-wine mb-1.5">वैष्णवी</h3><p className="font-mr text-[15px] leading-[1.9] text-[#66554c] m-0">(सौ. संगीता व श्री. दिलीप अंबादासराव राजुरकर, राहणार छत्रपती संभाजीनगर यांची कन्या)</p></div></div>
+    <div ref=${knotRef} className="relative z-[3] text-[46px] max-[700px]:text-[32px] text-gold"><${M.div} animate=${{ scale: [1, 1.25, 1] }} transition=${{ duration: 1.8, repeat: Infinity }}>❦<//></div>
+    <div className=${PERSON}><div className="relative z-[3]"><div className="font-mr text-gold mb-2.5">वर</div><h3 className="font-en font-medium text-[clamp(30px,7vw,38px)] text-wine mb-1.5">शैलेश</h3><p className="font-mr text-[15px] leading-[1.9] text-[#66554c] m-0">(सौ. निता व श्री. निळकंठ गंगाधरराव आगरमोरे, राहणार गौळ, तालुका पुसद, जिल्हा यवतमाळ यांचे ज्येष्ठ चिरंजीव व कै. गंगाधरराव कोडोपंत आगरमोरे यांचे नातू)</p></div></div>
    </div>
-   <div><p className="max-w-[680px] mx-auto mt-[30px] font-mr text-[clamp(15px,4.2vw,17px)] leading-[1.95]">यांचा शुभविवाह रविवार, दिनांक २८/०२/२०२७ रोजी दुपारी १२:११ वाजता अभिजित मुहूर्तावर करण्याचे योजिले आहे.</p><p className="font-mr text-wine font-bold mt-6 mb-1">आपले विनीत</p></div><//><//>
+   <div className="relative z-[3]"><p className="max-w-[680px] mx-auto mt-[30px] font-mr text-[clamp(15px,4.2vw,17px)] leading-[1.95]">यांचा शुभविवाह रविवार, दिनांक २८/०२/२०२७ रोजी दुपारी १२:११ वाजता अभिजित मुहूर्तावर करण्याचे योजिले आहे.</p><p className="font-mr text-wine font-bold mt-6 mb-1">आपले विनीत</p></div><//><//>
   </div></section>
 
   <section className=${SEC + " bg-wine text-[#fff4df] text-center"} id="date"><${SectionBg} src="bg-bottom-top.png" dark=${true}/><${DateEmbers}/><div className=${WRAP}>
